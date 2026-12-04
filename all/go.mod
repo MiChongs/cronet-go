@@ -3,36 +3,36 @@ module github.com/sagernet/cronet-go/all
 go 1.24.0
 
 require (
-	github.com/sagernet/cronet-go v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_386 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_arm v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/darwin_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/darwin_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/ios_amd64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/ios_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/ios_arm64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_386 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_386_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_amd64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_loong64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_loong64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_mips64le v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_mipsle v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_mipsle_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_riscv64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_riscv64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/tvos_amd64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/tvos_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/tvos_arm64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/windows_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/windows_arm64 v0.0.0-20261029141354-a34df4d40fe1
+	github.com/sagernet/cronet-go v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_386 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_arm v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/darwin_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/darwin_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/ios_amd64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/ios_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/ios_arm64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_386 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_386_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_amd64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_loong64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_loong64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_mips64le v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_mipsle v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_mipsle_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_riscv64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_riscv64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/tvos_amd64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/tvos_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/tvos_arm64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/windows_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/windows_arm64 v0.0.0-20261204182903-e7c850b35976
 )
 
 require (
@@ -47,34 +47,34 @@ require (
 )
 
 replace (
-	github.com/sagernet/cronet-go => github.com/MiChongs/cronet-go v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_386 => github.com/MiChongs/cronet-go/lib/android_386 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_amd64 => github.com/MiChongs/cronet-go/lib/android_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_arm => github.com/MiChongs/cronet-go/lib/android_arm v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/android_arm64 => github.com/MiChongs/cronet-go/lib/android_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/darwin_amd64 => github.com/MiChongs/cronet-go/lib/darwin_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/darwin_arm64 => github.com/MiChongs/cronet-go/lib/darwin_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/ios_amd64_simulator => github.com/MiChongs/cronet-go/lib/ios_amd64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/ios_arm64 => github.com/MiChongs/cronet-go/lib/ios_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/ios_arm64_simulator => github.com/MiChongs/cronet-go/lib/ios_arm64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_386 => github.com/MiChongs/cronet-go/lib/linux_386 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_386_musl => github.com/MiChongs/cronet-go/lib/linux_386_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_amd64 => github.com/MiChongs/cronet-go/lib/linux_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_amd64_musl => github.com/MiChongs/cronet-go/lib/linux_amd64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm => github.com/MiChongs/cronet-go/lib/linux_arm v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm64 => github.com/MiChongs/cronet-go/lib/linux_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm64_musl => github.com/MiChongs/cronet-go/lib/linux_arm64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_arm_musl => github.com/MiChongs/cronet-go/lib/linux_arm_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_loong64 => github.com/MiChongs/cronet-go/lib/linux_loong64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_loong64_musl => github.com/MiChongs/cronet-go/lib/linux_loong64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_mips64le => github.com/MiChongs/cronet-go/lib/linux_mips64le v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_mipsle => github.com/MiChongs/cronet-go/lib/linux_mipsle v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_mipsle_musl => github.com/MiChongs/cronet-go/lib/linux_mipsle_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_riscv64 => github.com/MiChongs/cronet-go/lib/linux_riscv64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/linux_riscv64_musl => github.com/MiChongs/cronet-go/lib/linux_riscv64_musl v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/tvos_amd64_simulator => github.com/MiChongs/cronet-go/lib/tvos_amd64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/tvos_arm64 => github.com/MiChongs/cronet-go/lib/tvos_arm64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/tvos_arm64_simulator => github.com/MiChongs/cronet-go/lib/tvos_arm64_simulator v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/windows_amd64 => github.com/MiChongs/cronet-go/lib/windows_amd64 v0.0.0-20261029141354-a34df4d40fe1
-	github.com/sagernet/cronet-go/lib/windows_arm64 => github.com/MiChongs/cronet-go/lib/windows_arm64 v0.0.0-20261029141354-a34df4d40fe1
+	github.com/sagernet/cronet-go => github.com/MiChongs/cronet-go v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_386 => github.com/MiChongs/cronet-go/lib/android_386 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_amd64 => github.com/MiChongs/cronet-go/lib/android_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_arm => github.com/MiChongs/cronet-go/lib/android_arm v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/android_arm64 => github.com/MiChongs/cronet-go/lib/android_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/darwin_amd64 => github.com/MiChongs/cronet-go/lib/darwin_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/darwin_arm64 => github.com/MiChongs/cronet-go/lib/darwin_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/ios_amd64_simulator => github.com/MiChongs/cronet-go/lib/ios_amd64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/ios_arm64 => github.com/MiChongs/cronet-go/lib/ios_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/ios_arm64_simulator => github.com/MiChongs/cronet-go/lib/ios_arm64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_386 => github.com/MiChongs/cronet-go/lib/linux_386 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_386_musl => github.com/MiChongs/cronet-go/lib/linux_386_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_amd64 => github.com/MiChongs/cronet-go/lib/linux_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_amd64_musl => github.com/MiChongs/cronet-go/lib/linux_amd64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm => github.com/MiChongs/cronet-go/lib/linux_arm v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm64 => github.com/MiChongs/cronet-go/lib/linux_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm64_musl => github.com/MiChongs/cronet-go/lib/linux_arm64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_arm_musl => github.com/MiChongs/cronet-go/lib/linux_arm_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_loong64 => github.com/MiChongs/cronet-go/lib/linux_loong64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_loong64_musl => github.com/MiChongs/cronet-go/lib/linux_loong64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_mips64le => github.com/MiChongs/cronet-go/lib/linux_mips64le v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_mipsle => github.com/MiChongs/cronet-go/lib/linux_mipsle v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_mipsle_musl => github.com/MiChongs/cronet-go/lib/linux_mipsle_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_riscv64 => github.com/MiChongs/cronet-go/lib/linux_riscv64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/linux_riscv64_musl => github.com/MiChongs/cronet-go/lib/linux_riscv64_musl v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/tvos_amd64_simulator => github.com/MiChongs/cronet-go/lib/tvos_amd64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/tvos_arm64 => github.com/MiChongs/cronet-go/lib/tvos_arm64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/tvos_arm64_simulator => github.com/MiChongs/cronet-go/lib/tvos_arm64_simulator v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/windows_amd64 => github.com/MiChongs/cronet-go/lib/windows_amd64 v0.0.0-20261204182903-e7c850b35976
+	github.com/sagernet/cronet-go/lib/windows_arm64 => github.com/MiChongs/cronet-go/lib/windows_arm64 v0.0.0-20261204182903-e7c850b35976
 )
