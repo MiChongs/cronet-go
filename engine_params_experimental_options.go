@@ -3,6 +3,7 @@ package cronet
 import (
 	"encoding/json"
 	"strings"
+	"time"
 )
 
 func (p EngineParams) SetExperimentalOption(key string, value any) error {
@@ -115,6 +116,22 @@ func (p EngineParams) SetSocketPoolOptions(maxPerPool, maxPerProxyChain, maxPerG
 		"max_sockets_per_proxy_chain": maxPerProxyChain,
 		"max_sockets_per_group":       maxPerGroup,
 	})
+}
+
+func (p EngineParams) SetNaivePreambleOptions(enable bool, connectionRotationInterval, preambleTimeout time.Duration) error {
+	if !enable {
+		return p.SetExperimentalOption("NaivePreamble", nil)
+	}
+	options := map[string]any{
+		"enable": true,
+	}
+	if connectionRotationInterval > 0 {
+		options["tunnel_timeout_ms"] = connectionRotationInterval.Milliseconds()
+	}
+	if preambleTimeout > 0 {
+		options["preamble_timeout_ms"] = preambleTimeout.Milliseconds()
+	}
+	return p.SetExperimentalOption("NaivePreamble", options)
 }
 
 // SetPTLSOptions configures Private TLS (PTLS) session ID authentication.

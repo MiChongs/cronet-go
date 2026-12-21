@@ -1,6 +1,7 @@
 package cronet
 
 import (
+	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/hex"
@@ -9,9 +10,11 @@ import (
 	"net/url"
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/bufio"
@@ -48,62 +51,71 @@ const (
 )
 
 type NaiveClient struct {
-	state                    atomic.Uint32
-	ctx                      context.Context
-	dialer                   N.Dialer
-	logger                   logger.ContextLogger
-	serverAddress            M.Socksaddr
-	serverName               string
-	serverURL                string
-	authorization            string
-	concurrency              int
-	extraHeaders             map[string]string
-	receiveWindow            uint64
-	trustedRootCertificates  string
-	dnsResolver              DNSResolverFunc
-	echEnabled               bool
-	echConfigList            []byte
-	echQueryServerName       string
-	echMutex                 sync.RWMutex
-	testForceUDPLoopback     bool
-	quicEnabled              bool
-	quicCongestionControl    QUICCongestionControl
-	quicSessionReceiveWindow uint64
-	counter                  atomic.Uint64
-	started                  chan struct{}
-	singleEngine             bool
-	ptlsEnabled              bool
-	ptlsPSK                  string
-	engines                  []Engine
-	streamEngines            []StreamEngine
-	activeConnections        sync.WaitGroup
-	proxyWaitGroup           sync.WaitGroup
-	proxyCancel              context.CancelFunc
+	state                      atomic.Uint32
+	ctx                        context.Context
+	dialer                     N.Dialer
+	logger                     logger.ContextLogger
+	serverAddress              M.Socksaddr
+	serverName                 string
+	serverURL                  string
+	authorization              string
+	concurrency                int
+	extraHeaders               map[string]string
+	streamReceiveWindow        uint64
+	connectionReceiveWindow    uint64
+	connectionRotationInterval time.Duration
+	trustedRootCertificates    string
+	dnsResolver                DNSResolverFunc
+	echEnabled                 bool
+	echConfigList              []byte
+	echQueryServerName         string
+	echMutex                   sync.RWMutex
+	testForceUDPLoopback       bool
+	testPreambleTimeout        time.Duration
+	quicEnabled                bool
+	quicCongestionControl      QUICCongestionControl
+	counter                    atomic.Uint64
+	started                    chan struct{}
+	singleEngine               bool
+	ptlsEnabled                bool
+	ptlsPSK                    string
+	engines                    []Engine
+	streamEngines              []StreamEngine
+	activeConnections          sync.WaitGroup
+	proxyWaitGroup             sync.WaitGroup
+	proxyContext               context.Context
+	proxyCancel                context.CancelFunc
+	dialAccess                 sync.Mutex
+	dialWaitGroup              sync.WaitGroup
+	dialContext                context.Context
+	dialCancel                 context.CancelFunc
 }
 
 type NaiveClientOptions struct {
-	Context                  context.Context
-	ServerAddress            M.Socksaddr
-	ServerName               string
-	Username                 string
-	Password                 string
-	InsecureConcurrency      int
-	ReceiveWindow            uint64
-	ExtraHeaders             map[string]string
-	TrustedRootCertificates  string
-	DNSResolver              DNSResolverFunc
-	Logger                   logger.ContextLogger
-	Dialer                   N.Dialer
-	ECHEnabled               bool
-	ECHConfigList            []byte
-	ECHQueryServerName       string
-	TestForceUDPLoopback     bool
-	TestForceSingleEngine    bool
-	QUIC                     bool
-	QUICCongestionControl    QUICCongestionControl
-	QUICSessionReceiveWindow uint64
-	PTLS                     bool
-	PTLSPSK                  string
+	Context                    context.Context
+	ServerAddress              M.Socksaddr
+	ServerName                 string
+	Username                   string
+	Password                   string
+	InsecureConcurrency        int
+	StreamReceiveWindow        uint64
+	ConnectionReceiveWindow    uint64
+	ConnectionRotationInterval time.Duration
+	ExtraHeaders               map[string]string
+	TrustedRootCertificates    string
+	DNSResolver                DNSResolverFunc
+	Logger                     logger.ContextLogger
+	Dialer                     N.Dialer
+	ECHEnabled                 bool
+	ECHConfigList              []byte
+	ECHQueryServerName         string
+	TestForceUDPLoopback       bool
+	TestForceSingleEngine      bool
+	TestPreambleTimeout        time.Duration
+	QUIC                       bool
+	QUICCongestionControl      QUICCongestionControl
+	PTLS                       bool
+	PTLSPSK                    string
 }
 
 func NewNaiveClient(config NaiveClientOptions) (*NaiveClient, error) {
@@ -148,6 +160,18 @@ func NewNaiveClient(config NaiveClientOptions) (*NaiveClient, error) {
 		concurrency = 1
 	}
 
+	if config.QUIC {
+		config.StreamReceiveWindow = cmp.Or(config.StreamReceiveWindow, 6<<20)
+		config.ConnectionReceiveWindow = cmp.Or(config.ConnectionReceiveWindow, 15<<20)
+	} else {
+		var defaultConnectionWindow uint64 = 128 << 20
+		if runtime.GOOS == "ios" {
+			defaultConnectionWindow = 4 << 20
+		}
+		config.StreamReceiveWindow = cmp.Or(config.StreamReceiveWindow, defaultConnectionWindow/2)
+		config.ConnectionReceiveWindow = cmp.Or(config.ConnectionReceiveWindow, max(defaultConnectionWindow, config.StreamReceiveWindow))
+	}
+
 	ctx := config.Context
 	if ctx == nil {
 		ctx = context.Background()
@@ -164,29 +188,31 @@ func NewNaiveClient(config NaiveClientOptions) (*NaiveClient, error) {
 	}
 
 	return &NaiveClient{
-		ctx:                      ctx,
-		dialer:                   dialer,
-		logger:                   l,
-		serverAddress:            config.ServerAddress,
-		serverName:               serverName,
-		serverURL:                serverURL.String(),
-		authorization:            authorization,
-		extraHeaders:             config.ExtraHeaders,
-		concurrency:              concurrency,
-		trustedRootCertificates:  config.TrustedRootCertificates,
-		dnsResolver:              config.DNSResolver,
-		echEnabled:               config.ECHEnabled,
-		echConfigList:            config.ECHConfigList,
-		echQueryServerName:       config.ECHQueryServerName,
-		testForceUDPLoopback:     config.TestForceUDPLoopback,
-		singleEngine:             config.TestForceSingleEngine || runtime.GOOS == "ios",
-		quicEnabled:              config.QUIC,
-		quicCongestionControl:    config.QUICCongestionControl,
-		receiveWindow:            config.ReceiveWindow,
-		quicSessionReceiveWindow: config.QUICSessionReceiveWindow,
-		started:                  make(chan struct{}),
-		ptlsEnabled:              config.PTLS,
-		ptlsPSK:                  ptlsPSKHex,
+		ctx:                        ctx,
+		dialer:                     dialer,
+		logger:                     l,
+		serverAddress:              config.ServerAddress,
+		serverName:                 serverName,
+		serverURL:                  serverURL.String(),
+		authorization:              authorization,
+		extraHeaders:               config.ExtraHeaders,
+		concurrency:                concurrency,
+		trustedRootCertificates:    config.TrustedRootCertificates,
+		dnsResolver:                config.DNSResolver,
+		echEnabled:                 config.ECHEnabled,
+		echConfigList:              config.ECHConfigList,
+		echQueryServerName:         config.ECHQueryServerName,
+		testForceUDPLoopback:       config.TestForceUDPLoopback,
+		testPreambleTimeout:        config.TestPreambleTimeout,
+		singleEngine:               config.TestForceSingleEngine || runtime.GOOS == "ios",
+		quicEnabled:                config.QUIC,
+		quicCongestionControl:      config.QUICCongestionControl,
+		streamReceiveWindow:        config.StreamReceiveWindow,
+		connectionReceiveWindow:    config.ConnectionReceiveWindow,
+		connectionRotationInterval: config.ConnectionRotationInterval,
+		started:                    make(chan struct{}),
+		ptlsEnabled:                config.PTLS,
+		ptlsPSK:                    ptlsPSKHex,
 	}, nil
 }
 
@@ -221,9 +247,12 @@ func (c *NaiveClient) Start() error {
 	}()
 
 	proxyContext, proxyCancel := context.WithCancel(c.ctx)
+	c.proxyContext = proxyContext
 	c.proxyCancel = proxyCancel
+	c.dialContext, c.dialCancel = context.WithCancel(proxyContext)
 
 	dnsServerAddress := M.ParseSocksaddrHostPort("127.0.0.1", 53)
+	serverNameAddress := M.ParseAddr(c.serverName)
 	dnsResolver := wrapDNSResolverWithFakeServerAddress(c.dnsResolver, c.serverName)
 
 	if c.echEnabled {
@@ -235,6 +264,12 @@ func (c *NaiveClient) Start() error {
 	}
 
 	tcpDialer := Dialer(func(address string, port uint16) int {
+		dialContext, loaded := c.beginDial()
+		if !loaded {
+			return NetErrorAborted.Code()
+		}
+		defer c.dialWaitGroup.Done()
+
 		if address == dnsServerAddress.AddrString() && port == dnsServerAddress.Port {
 			fd, conn, err := createSocketPair()
 			if err != nil {
@@ -250,12 +285,12 @@ func (c *NaiveClient) Start() error {
 		}
 
 		destination := M.ParseSocksaddrHostPort(address, port)
-		if destination.Addr == fakeServerAddress {
+		if slices.Contains(fakeServerAddresses, destination.Addr) {
 			destination = c.serverAddress
 			destination.Port = port
 		}
 		c.logger.DebugContext(c.ctx, "open TCP connection to ", destination)
-		conn, err := c.dialer.DialContext(proxyContext, N.NetworkTCP, destination)
+		conn, err := c.dialer.DialContext(dialContext, N.NetworkTCP, destination)
 		if err != nil {
 			c.logger.ErrorContext(c.ctx, "open TCP connection to ", destination, ": ", err)
 			return toNetError(err).Code()
@@ -289,6 +324,12 @@ func (c *NaiveClient) Start() error {
 	})
 
 	udpDialer := UDPDialer(func(address string, port uint16) (fd int, localAddress string, localPort uint16, onClose func()) {
+		dialContext, loaded := c.beginDial()
+		if !loaded {
+			return NetErrorAborted.Code(), "", 0, nil
+		}
+		defer c.dialWaitGroup.Done()
+
 		if address == dnsServerAddress.AddrString() && port == dnsServerAddress.Port {
 			fd, conn, err := createPacketSocketPair(c.testForceUDPLoopback)
 			if err != nil {
@@ -311,12 +352,26 @@ func (c *NaiveClient) Start() error {
 		}
 
 		destination := M.ParseSocksaddrHostPort(address, port)
-		if destination.Addr == fakeServerAddress {
+		isFakeServerAddress := slices.Contains(fakeServerAddresses, destination.Addr)
+		// Chromium skips AAAA queries unless a UDP connect to
+		// [2001:4860:4860::8888]:443 through the custom dialer succeeds; with no
+		// local address reported, the socket reports the peer address as local,
+		// which passes the reachability check.
+		if !c.quicEnabled || !isFakeServerAddress && destination.Addr != serverNameAddress {
+			fd, conn, err := createPacketSocketPair(c.testForceUDPLoopback)
+			if err != nil {
+				c.logger.ErrorContext(c.ctx, "socket pair failed: ", err)
+				return NetErrorConnectionFailed.Code(), "", 0, nil
+			}
+			conn.Close()
+			return fd, "", 0, nil
+		}
+		if isFakeServerAddress {
 			destination = c.serverAddress
 			destination.Port = port
 		}
 		c.logger.DebugContext(c.ctx, "open UDP connection to ", destination)
-		conn, err := c.dialer.DialContext(proxyContext, N.NetworkUDP, destination)
+		conn, err := c.dialer.DialContext(dialContext, N.NetworkUDP, destination)
 		if err != nil {
 			c.logger.ErrorContext(c.ctx, "open UDP connection to ", destination, ": ", err)
 			return toNetError(err).Code(), "", 0, nil
@@ -414,29 +469,16 @@ func (c *NaiveClient) startEngine(tcpDialer Dialer, udpDialer UDPDialer, dnsServ
 	}
 	if paramsError == nil {
 		if c.quicEnabled {
-			streamReceiveWindow := c.receiveWindow
-			if streamReceiveWindow == 0 {
-				streamReceiveWindow = 6 * 1024 * 1024
-			}
-			sessionReceiveWindow := c.quicSessionReceiveWindow
-			if sessionReceiveWindow == 0 {
-				sessionReceiveWindow = 15 * 1024 * 1024
-			}
-			paramsError = params.SetQUICOptions("", string(c.quicCongestionControl), streamReceiveWindow, sessionReceiveWindow)
+			paramsError = params.SetQUICOptions("", string(c.quicCongestionControl), c.streamReceiveWindow, c.connectionReceiveWindow)
 		} else {
-			receiveWindow := c.receiveWindow
-			if receiveWindow == 0 {
-				if runtime.GOOS == "ios" {
-					receiveWindow = 4 * 1024 * 1024
-				} else {
-					receiveWindow = 128 * 1024 * 1024
-				}
-			}
-			paramsError = params.SetHTTP2Options(receiveWindow, receiveWindow/2)
+			paramsError = params.SetHTTP2Options(c.connectionReceiveWindow, c.streamReceiveWindow)
 		}
 	}
 	if paramsError == nil {
 		paramsError = params.SetSocketPoolOptions(2048, 2048, 2040)
+	}
+	if paramsError == nil {
+		paramsError = params.SetNaivePreambleOptions(true, c.connectionRotationInterval, c.testPreambleTimeout)
 	}
 	if paramsError == nil && c.ptlsEnabled {
 		paramsError = params.SetPTLSOptions(true, c.ptlsPSK)
@@ -467,6 +509,10 @@ func (c *NaiveClient) CloseAllConnections() {
 	if clientState(c.state.Load()) != clientStateRunning {
 		return
 	}
+	c.dialAccess.Lock()
+	c.dialCancel()
+	c.dialContext, c.dialCancel = context.WithCancel(c.proxyContext)
+	c.dialAccess.Unlock()
 	for _, engine := range c.engines {
 		engine.CloseAllConnections()
 	}
@@ -516,6 +562,7 @@ func (c *NaiveClient) DialEarly(ctx context.Context, destination M.Socksaddr) (N
 	if err != nil {
 		return nil, err
 	}
+	conn.abortContext = c.loadDialContext()
 	trackedConn := &trackedNaiveConn{
 		NaiveConn: NewNaiveConn(ctx, conn, c.logger),
 		client:    c,
@@ -579,9 +626,10 @@ func (c *NaiveClient) Close() error {
 }
 
 func (c *NaiveClient) doClose() error {
-	if c.proxyCancel != nil {
-		c.proxyCancel()
-	}
+	c.dialAccess.Lock()
+	c.proxyCancel()
+	c.dialAccess.Unlock()
+	c.dialWaitGroup.Wait()
 
 	for _, engine := range c.engines {
 		engine.CloseAllConnections()
@@ -595,6 +643,22 @@ func (c *NaiveClient) doClose() error {
 
 	c.state.Store(uint32(clientStateClosed))
 	return nil
+}
+
+func (c *NaiveClient) loadDialContext() context.Context {
+	c.dialAccess.Lock()
+	defer c.dialAccess.Unlock()
+	return c.dialContext
+}
+
+func (c *NaiveClient) beginDial() (context.Context, bool) {
+	c.dialAccess.Lock()
+	defer c.dialAccess.Unlock()
+	if c.proxyContext.Err() != nil {
+		return nil, false
+	}
+	c.dialWaitGroup.Add(1)
+	return c.dialContext, true
 }
 
 func (c *NaiveClient) getECHConfigList() []byte {
