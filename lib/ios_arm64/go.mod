@@ -1,3 +1,5 @@
 module github.com/sagernet/cronet-go/lib/ios_arm64
 
 go 1.20
+
+require github.com/sagernet/cronet-go v0.0.0-20261221063359-c224019b0ce7
